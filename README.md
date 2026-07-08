@@ -1,1 +1,1 @@
-# forged_video_detection
+# video_forgery_detection
