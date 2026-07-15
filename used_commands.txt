@@ -1,0 +1,432 @@
+python3 good_bm.py \
+    --real_dir ./ff_plus_plus/original_sequences/youtube/c40/videos \
+    --fake_dirs ./ff_plus_plus/manipulated_sequences/Deepfakes/c40/videos ./ff_plus_plus/manipulated_sequences/Face2Face/c40/videos ./ff_plus_plus/manipulated_sequences/FaceShifter/c40/videos ./ff_plus_plus/manipulated_sequences/FaceSwap/c40/videos ./ff_plus_plus/manipulated_sequences/NeuralTextures/c40/videos \
+    --block 16 \
+    --stride 32 \
+    --search_radius 7 \
+    --delta 1 \
+    --max_frames 150 \
+    --fps 10 \
+    --pair_step 2 \
+    --device cuda -> Finished. Results saved to motion_results.csv                                                                           Total comparisons: 5000                                                                                                                                                                                                                         Average motion difference: 0.0051                                                                                       Fake videos show larger block displacement
+
+python3 good_bm.py \
+    --real_dir ./ff_plus_plus/original_sequences/youtube/c40/videos \
+    --fake_dirs ./ff_plus_plus/manipulated_sequences/Deepfakes/c40/videos ./ff_plus_plus/manipulated_sequences/Face2Face/c40/videos ./ff_plus_plus/manipulated_sequences/FaceShifter/c40/videos ./ff_plus_plus/manipulated_sequences/FaceSwap/c40/videos ./ff_plus_plus/manipulated_sequences/NeuralTextures/c40/videos \
+    --block 16 \
+    --stride 16 \
+    --search_radius 7 \
+    --delta 1 \
+    --max_frames 150 \
+    --fps 15 \
+    --pair_step 2 \
+    --device cuda ->
+
+python3 good_bm_tau.py \
+    --real_dir ./ff_plus_plus/original_sequences/youtube/c40/videos \
+    --fake_dirs ./ff_plus_plus/manipulated_sequences/Deepfakes/c40/videos ./ff_plus_plus/manipulated_sequences/Face2Face/c40/videos ./ff_plus_plus/manipulated_sequences/FaceShifter/c40/videos ./ff_plus_plus/manipulated_sequences/FaceSwap/c40/videos ./ff_plus_plus/manipulated_sequences/NeuralTextures/c40/videos \
+    --output motion_results_tau_90.csv \
+    --block 16 \
+    --stride 16 \
+    --search_radius 7 \
+    --delta 1 \
+    --max_frames 150 \
+    --fps 15 \
+    --pair_step 2 \
+    --calibrate_tau \
+    --tau_percentile 0.90 \
+    --device cuda ->
+
+python3 good_bm_tau.py \
+    --real_dir ./ff_plus_plus/original_sequences/youtube/c40/videos \
+    --fake_dirs ./ff_plus_plus/manipulated_sequences/Deepfakes/c40/videos ./ff_plus_plus/manipulated_sequences/Face2Face/c40/videos ./ff_plus_plus/manipulated_sequences/FaceShifter/c40/videos ./ff_plus_plus/manipulated_sequences/FaceSwap/c40/videos ./ff_plus_plus/manipulated_sequences/NeuralTextures/c40/videos \
+    --output motion_results_tau_95_with_percentiles_final.csv \
+    --block 16 \
+    --stride 16 \
+    --search_radius 7 \
+    --delta 1 \
+    --max_frames 150 \
+    --fps 15 \
+    --pair_step 2 \
+    --calibrate_tau \
+    --tau_percentile 0.95 \
+    --device cuda -> tau_cost = 0.006363
+
+python3 good_bm_tau.py \
+    --real_dir ./ff_plus_plus/original_sequences/youtube/c40/videos \
+    --fake_dirs ./ff_plus_plus/manipulated_sequences/Deepfakes/c40/videos ./ff_plus_plus/manipulated_sequences/Face2Face/c40/videos ./ff_plus_plus/manipulated_sequences/FaceShifter/c40/videos ./ff_plus_plus/manipulated_sequences/FaceSwap/c40/videos ./ff_plus_plus/manipulated_sequences/NeuralTextures/c40/videos \
+    --output motion_results_tau_97_with_percentiles_final.csv \
+    --block 16 \
+    --stride 16 \
+    --search_radius 7 \
+    --delta 1 \
+    --max_frames 150 \
+    --fps 15 \
+    --pair_step 2 \
+    --calibrate_tau \
+    --tau_percentile 0.97 \
+    --device cuda -> tau_cost = 0.009676
+
+CUDA_VISIBLE_DEVICES=4 python3 train_ffpp_xception_baseline_video_loss_face_crop_weighted.py \
+  --data-root /out/ff_plus_plus \
+  --compression c40 \
+  --output-dir runs/ffpp_xception_c40_face_crop_weighted \
+  --metadata-csv runs/ffpp_xception_c40_face_crop/metadata.csv \
+  --use-face-crop \
+  --face-margin 1.4 \
+  --train-segments 16 \
+  --eval-segments 32 \
+  --batch-size 4 \
+  --eval-batch-size 1 \
+  --frame-loss-weight 0.2 \
+  --epochs 20 \
+  --lr 5e-5 \
+  --num-workers 2 \
+  --amp
+
+CUDA_VISIBLE_DEVICES=4 python3 train_ffpp_xception_baseline_video_loss_face_crop.py \
+  --data-root /out/ff_plus_plus \
+  --compression c40 \
+  --output-dir runs/ffpp_xception_c40_face_crop_weighted_comparison \
+  --metadata-csv runs/ffpp_xception_c40_face_crop_weighted/metadata.csv \
+  --use-face-crop \
+  --face-margin 1.4 \
+  --train-segments 16 \
+  --eval-segments 32 \
+  --batch-size 4 \
+  --eval-batch-size 1 \
+  --frame-loss-weight 0.2 \
+  --epochs 20 \
+  --lr 5e-5 \
+  --num-workers 2 \
+  --amp
+
+CUDA_VISIBLE_DEVICES=4 python3 precompute_xception_features.py \
+  --metadata-csv runs/ffpp_xception_c40_face_crop_weighted/metadata.csv \
+  --checkpoint runs/ffpp_xception_c40_face_crop_weighted/best.pt \
+  --output-dir runs/features_xception_weighted_fixed_pyav_eval \
+  --splits val test \
+  --use-face-crop \
+  --face-margin 1.4 \
+  --train-segments 32 \
+  --eval-segments 32 \
+  --temporal-window 5 \
+  --temporal-stride 2 \
+  --batch-size 1 \
+  --num-workers 2 \
+  --device cuda
+
+CUDA_VISIBLE_DEVICES=5 python3 train_temporal_xception_1dconv_weighted.py \
+  --data-root /out/ff_plus_plus \
+  --compression c40 \
+  --metadata-csv runs/ffpp_xception_c40_face_crop_weighted/metadata.csv \
+  --output-dir runs/ffpp_xception_c40_face_crop_weighted_temporal_good \
+  --use-face-crop \
+  --face-margin 1.4 \
+  --train-segments 16 \
+  --eval-segments 32 \
+  --temporal-window 5 \
+  --temporal-stride 2 \
+  --batch-size 4 \
+  --eval-batch-size 1 \
+  --frame-loss-weight 0.0 \
+  --segment-loss-weight 0.05 \
+  --epochs 20 \
+  --lr 5e-5 \
+  --num-workers 0 \
+  --amp \
+  --init-frame-checkpoint runs/ffpp_xception_c40_face_crop_weighted/best.pt \
+  --freeze-backbone
+
+CUDA_VISIBLE_DEVICES=6 python3 train_temporal_xception_1dconv_weighted_attention_segment_logits_mlp.py \
+  --data-root /out/ff_plus_plus \
+  --compression c40 \
+  --metadata-csv runs/ffpp_xception_c40_face_crop_weighted/metadata.csv \
+  --output-dir runs/train_temporal_xception_1dconv_weighted_attention_segment_logits_mlp_good \
+  --use-face-crop \
+  --face-margin 1.4 \
+  --train-segments 16 \
+  --eval-segments 32 \
+  --temporal-window 5 \
+  --temporal-stride 2 \
+  --batch-size 4 \
+  --eval-batch-size 1 \
+  --frame-loss-weight 0.0 \
+  --segment-loss-weight 0.05 \
+  --pooling attention \
+  --attention-hidden-dim 128 \
+  --mlp-hidden-dim 256 \
+  --epochs 20 \
+  --lr 5e-5 \
+  --num-workers 0 \
+  --amp \
+  --init-frame-checkpoint runs/ffpp_xception_c40_face_crop_weighted/best.pt \
+  --freeze-backbone
+
+CUDA_VISIBLE_DEVICES=7 python3 train_temporal_xception_1dconv_weighted_attention_mlp_static_and_diffs_improved.py \
+  --data-root /out/ff_plus_plus \
+  --compression c40 \
+  --metadata-csv runs/ffpp_xception_c40_face_crop_weighted/metadata.csv \
+  --output-dir runs/train_temporal_xception_1dconv_weighted_attention_mlp_static_and_diffs_improved_good \
+  --use-face-crop \
+  --face-margin 1.4 \
+  --train-segments 16 \
+  --eval-segments 32 \
+  --temporal-window 5 \
+  --temporal-stride 2 \
+  --use-feature-diffs \
+  --batch-size 4 \
+  --eval-batch-size 1 \
+  --frame-loss-weight 0.0 \
+  --segment-loss-weight 0.1 \
+  --pooling attention \
+  --topk-ratio 0.5 \
+  --attention-hidden-dim 128 \
+  --mlp-hidden-dim 256 \
+  --epochs 20 \
+  --lr 5e-5 \
+  --num-workers 1 \
+  --amp \
+  --init-frame-checkpoint runs/ffpp_xception_c40_face_crop_weighted/best.pt \
+  --freeze-backbone
+
+CUDA_VISIBLE_DEVICES=4 python3 train_precomputed_temporal_heads_eval_fixed.py \
+  --features-index runs/features_xception_weighted_fixed_pyav_eval/features_index.csv \
+  --output-dir runs/ffpp_c40_precomputed_transformer_fixed_pyav_eval \
+  --head transformer \
+  --batch-size 32 \
+  --eval-batch-size 64 \
+  --epochs 50 \
+  --lr 1e-4 \
+  --model-dim 256 \
+  --num-heads 4 \
+  --num-layers 2 \
+  --dropout 0.2 \
+  --segment-loss-weight 0.1 \
+  --topk-ratio 0.5 \
+  --num-workers 2 \
+  --eval-only
+
+CUDA_VISIBLE_DEVICES=6 python3 train_precomputed_temporal_heads_eval_fixed.py \
+  --features-index runs/ffpp_c40_precomputed_xception_features/features_index.csv \
+  --output-dir runs/ffpp_c40_precomputed_gru \
+  --head gru \
+  --batch-size 32 \
+  --eval-batch-size 64 \
+  --epochs 50 \
+  --lr 1e-4 \
+  --hidden-dim 256 \
+  --dropout 0.2 \
+  --segment-loss-weight 0.1 \
+  --topk-ratio 0.5 \
+  --num-workers 2
+
+CUDA_VISIBLE_DEVICES=5 python3 train_temporal_xception_1dconv_weighted_fine_tuning.py \
+  --data-root /out/ff_plus_plus \
+  --compression c40 \
+  --metadata-csv runs/ffpp_xception_c40_face_crop_weighted/metadata.csv \
+  --output-dir runs/ffpp_c40_temporal_1dconv_end2end_finetune \
+  --use-face-crop \
+  --face-margin 1.4 \
+  --train-segments 16 \
+  --eval-segments 32 \
+  --temporal-window 5 \
+  --temporal-stride 2 \
+  --batch-size 2 \
+  --eval-batch-size 1 \
+  --frame-loss-weight 0.0 \
+  --segment-loss-weight 0.05 \
+  --pooling mean \
+  --epochs 6 \
+  --backbone-lr 1e-6 \
+  --frame-head-lr 1e-6 \
+  --head-lr 5e-6 \
+  --weight-decay 1e-4 \
+  --grad-clip-norm 0.5 \
+  --num-workers 0 \
+  --amp \
+  --freeze-bn \
+  --backbone-checkpoint \
+  --backbone-chunk-size 4 \
+  --init-frame-checkpoint runs/ffpp_xception_c40_face_crop_weighted/best.pt \
+  --init-temporal-checkpoint runs/ffpp_xception_c40_face_crop_weighted_temporal_good/best.pt
+
+CUDA_VISIBLE_DEVICES=6 python3 train_temporal_xception_1dconv_weighted_attention_segment_logits_mlp_fine_tuning.py \
+  --data-root /out/ff_plus_plus \
+  --compression c40 \
+  --metadata-csv runs/ffpp_xception_c40_face_crop_weighted/metadata.csv \
+  --output-dir runs/ffpp_c40_segment_logit_attention_end2end_finetune \
+  --use-face-crop \
+  --face-margin 1.4 \
+  --train-segments 16 \
+  --eval-segments 32 \
+  --temporal-window 5 \
+  --temporal-stride 2 \
+  --batch-size 2 \
+  --eval-batch-size 1 \
+  --frame-loss-weight 0.0 \
+  --segment-loss-weight 0.05 \
+  --pooling attention \
+  --attention-hidden-dim 128 \
+  --mlp-hidden-dim 256 \
+  --epochs 6 \
+  --backbone-lr 1e-6 \
+  --frame-head-lr 1e-6 \
+  --head-lr 5e-6 \
+  --weight-decay 1e-4 \
+  --grad-clip-norm 0.5 \
+  --num-workers 0 \
+  --amp \
+  --freeze-bn \
+  --backbone-checkpoint \
+  --backbone-chunk-size 4 \
+  --init-frame-checkpoint runs/ffpp_xception_c40_face_crop_weighted/best.pt \
+  --init-temporal-checkpoint runs/train_temporal_xception_1dconv_weighted_attention_segment_logits_mlp_good/best.pt
+
+CUDA_VISIBLE_DEVICES=4 python3 train_temporal_xception_1dconv_weighted_attention_mlp_static_and_diffs_improved_fine_tuning.py \
+  --data-root /out/ff_plus_plus \
+  --compression c40 \
+  --metadata-csv runs/ffpp_xception_c40_face_crop_weighted/metadata.csv \
+  --output-dir runs/ffpp_c40_static_diff_conv_end2end_finetune \
+  --use-face-crop \
+  --face-margin 1.4 \
+  --use-feature-diffs \
+  --pooling attention \
+  --train-segments 16 \
+  --eval-segments 32 \
+  --temporal-window 5 \
+  --temporal-stride 2 \
+  --batch-size 2 \
+  --eval-batch-size 1 \
+  --frame-loss-weight 0.0 \
+  --segment-loss-weight 0.05 \
+  --topk-ratio 0.25 \
+  --epochs 6 \
+  --backbone-lr 1e-6 \
+  --static-head-lr 1e-6 \
+  --head-lr 1e-5 \
+  --weight-decay 1e-4 \
+  --grad-clip-norm 0.5 \
+  --num-workers 0 \
+  --amp \
+  --freeze-bn \
+  --backbone-checkpoint \
+  --backbone-chunk-size 4 \
+  --init-frame-checkpoint runs/ffpp_xception_c40_face_crop_weighted/best.pt \
+  --init-temporal-checkpoint runs/train_temporal_xception_1dconv_weighted_attention_mlp_static_and_diffs_improved_good/best.pt
+
+CUDA_VISIBLE_DEVICES=4 python3 gru_end_to_end_fine_tuning.py \
+  --data-root /out/ff_plus_plus \
+  --compression c40 \
+  --metadata-csv runs/ffpp_xception_c40_face_crop_weighted/metadata.csv \
+  --output-dir runs/ffpp_c40_gru_end2end_finetune \
+  --use-face-crop \
+  --face-margin 1.4 \
+  --train-segments 16 \
+  --eval-segments 32 \
+  --temporal-window 5 \
+  --temporal-stride 2 \
+  --batch-size 2 \
+  --eval-batch-size 1 \
+  --hidden-dim 256 \
+  --attention-hidden-dim 128 \
+  --dropout 0.2 \
+  --epochs 6 \
+  --backbone-lr 1e-6 \
+  --static-head-lr 1e-6 \
+  --head-lr 1e-5 \
+  --weight-decay 1e-4 \
+  --segment-loss-weight 0.05 \
+  --topk-ratio 0.5 \
+  --grad-clip-norm 0.5 \
+  --num-workers 0 \
+  --amp \
+  --freeze-bn \
+  --backbone-checkpoint \
+  --backbone-chunk-size 4 \
+  --selection-min-specificity 0.85 \
+  --min-real-acc-for-threshold 0.85 \
+  --init-frame-checkpoint runs/ffpp_xception_c40_face_crop_weighted/best.pt \
+  --init-temporal-checkpoint runs/ffpp_c40_precomputed_gru/best.pt
+
+CUDA_VISIBLE_DEVICES=4 python3 transformer_end_to_end_fine_tuning_gru_comparable.py \
+  --features-index runs/ffpp_c40_precomputed_xception_features/features_index.csv \
+  --data-root /out/ff_plus_plus \
+  --compression c40 \
+  --metadata-csv runs/ffpp_xception_c40_face_crop_weighted/metadata.csv \
+  --output-dir runs/ffpp_c40_transformer_end2end_finetune_gru_comparable_k32 \
+  --use-face-crop \
+  --face-margin 1.4 \
+  --train-segments 32 \
+  --eval-segments 32 \
+  --temporal-window 5 \
+  --temporal-stride 2 \
+  --batch-size 2 \
+  --eval-batch-size 1 \
+  --segment-loss-weight 0.05 \
+  --topk-ratio 0.5 \
+  --epochs 6 \
+  --backbone-lr 1e-6 \
+  --static-head-lr 1e-6 \
+  --head-lr 1e-5 \
+  --weight-decay 1e-4 \
+  --grad-clip-norm 0.5 \
+  --num-workers 0 \
+  --amp \
+  --freeze-bn \
+  --backbone-checkpoint \
+  --backbone-chunk-size 4 \
+  --delta-scale 1.0 \
+  --reset-temporal-mix -3.0 \
+  --reset-attention-mix -4.0 \
+  --select-by balanced_min_real \
+  --selection-min-specificity 0.85 \
+  --min-real-acc-for-threshold 0.85 \
+  --init-frame-checkpoint runs/ffpp_xception_c40_face_crop_weighted/best.pt \
+  --init-temporal-checkpoint runs/ffpp_c40_precomputed_transformer/best.pt
+
+CUDA_VISIBLE_DEVICES=4 python3 demo_ensemble_inference.py \
+  --video /out/ff_plus_plus/manipulated_sequences/NeuralTextures/c40/videos/476_400.mp4 \
+  --output-json demo_inference.json \
+  --output-segments-csv demo_segments.csv \
+  --gru-script gru_end_to_end_fine_tuning.py \
+  --static-diff-script train_temporal_xception_1dconv_weighted_attention_mlp_static_and_diffs_improved_fine_tuning.py \
+  --conv-script train_temporal_xception_1dconv_weighted_fine_tuning.py \
+  --gru-checkpoint runs/ffpp_c40_gru_end2end_finetune/best.pt \
+  --static-diff-checkpoint runs/ffpp_c40_static_diff_conv_end2end_finetune/best.pt \
+  --conv-checkpoint runs/ffpp_c40_temporal_1dconv_end2end_finetune/best.pt \
+  --gru-threshold-json runs/ffpp_c40_gru_end2end_finetune/best_threshold.json \
+  --static-diff-threshold-json runs/ffpp_c40_static_diff_conv_end2end_finetune/best_threshold.json \
+  --conv-threshold-json runs/ffpp_c40_temporal_1dconv_end2end_finetune/best_threshold.json \
+  --num-segments 32 \
+  --temporal-window 5 \
+  --temporal-stride 2 \
+  --use-face-crop \
+  --face-margin 1.4 \
+  --ensemble-space prob \
+  --gru-weight 0.85 \
+  --static-diff-weight 0.05 \
+  --conv-weight 0.10 \
+  --ensemble-threshold 0.5 \
+  --conv-pooling mean \
+  --topk-ratio 0.5 \
+  --backbone-chunk-size 4 \
+  --amp
+
+python3 visualize_demo_segments.py \
+  --demo-json demo_inference.json \
+  --segments-csv demo_segments.csv \
+  --video /out/ff_plus_plus/manipulated_sequences/NeuralTextures/c40/videos/833_826.mp4 \
+  --out-dir runs/example/demo_visualizations \
+  --top-n 8 \
+  --rank-by ensemble_logit_evidence \
+  --output-frame-size 224
+
+python3 visualize_demo_segments.py \
+  --demo-json demo_inference.json \
+  --segments-csv demo_segments.csv \
+  --video /out/ff_plus_plus/manipulated_sequences/NeuralTextures/c40/videos/833_826.mp4 \
+  --out-dir runs/example/demo_visualizations \
+  --top-n 8 \
+  --rank-by ensemble_logit_evidence \
+  --extract-all-centers
