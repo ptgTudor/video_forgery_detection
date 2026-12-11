@@ -8,7 +8,7 @@ python3 good_bm.py \
     --max_frames 150 \
     --fps 10 \
     --pair_step 2 \
-    --device cuda -> Finished. Results saved to motion_results.csv                                                                           Total comparisons: 5000                                                                                                                                                                                                                         Average motion difference: 0.0051                                                                                       Fake videos show larger block displacement
+    --device cuda -> Finished. Results saved to motion_results.csv Total comparisons: 5000 Average motion difference: 0.0051 Fake videos show larger block displacement
 
 python3 good_bm.py \
     --real_dir ./ff_plus_plus/original_sequences/youtube/c40/videos \
@@ -20,7 +20,7 @@ python3 good_bm.py \
     --max_frames 150 \
     --fps 15 \
     --pair_step 2 \
-    --device cuda ->
+    --device cuda
 
 python3 good_bm_tau.py \
     --real_dir ./ff_plus_plus/original_sequences/youtube/c40/videos \
@@ -35,7 +35,7 @@ python3 good_bm_tau.py \
     --pair_step 2 \
     --calibrate_tau \
     --tau_percentile 0.90 \
-    --device cuda ->
+    --device cuda
 
 python3 good_bm_tau.py \
     --real_dir ./ff_plus_plus/original_sequences/youtube/c40/videos \
